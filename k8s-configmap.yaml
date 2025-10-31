@@ -1,0 +1,54 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: document-ai-config
+  namespace: default
+  labels:
+    app: document-ai
+data:
+  # Google Cloud Configuration
+  GOOGLE_CLOUD_PROJECT_ID: "your-project-id"
+  GOOGLE_CLOUD_LOCATION: "us"
+  
+  # Document AI Processor IDs
+  PAN_CARD_PROCESSOR_ID: "your-pan-card-processor-id"
+  AADHAR_CARD_PROCESSOR_ID: "your-aadhar-card-processor-id"
+  DRIVING_LICENSE_PROCESSOR_ID: "your-driving-license-processor-id"
+  PASSPORT_PROCESSOR_ID: "your-passport-processor-id"
+  OCR_PROCESSOR_ID: "your-ocr-processor-id"
+  
+  # OCR Configuration
+      # OCR_API_URL: "http://localhost:8002/ocr-raw"  # Not needed - using Google Document AI
+  
+  # Logging Configuration
+  LOG_LEVEL: "INFO"
+  
+  # Source and supporting documents mapping (JSON format)
+  SOURCE_SUPPORTING_DOCS: '{"KYC":["PAN_CARD","AADHAR_CARD","DRIVING_LICENSE","PASSPORT"],"LOAN":["PAN_CARD","AADHAR_CARD","DRIVING_LICENSE"],"INSURANCE":["PAN_CARD","AADHAR_CARD","DRIVING_LICENSE"],"BANKING":["PAN_CARD","AADHAR_CARD"],"GOVERNMENT":["PAN_CARD","AADHAR_CARD","DRIVING_LICENSE","PASSPORT"]}'
+  
+  # Document type keywords for classification (JSON format)
+  # Classification logic: First determines main document type based on highest keyword matching percentage
+  # Then determines sub-document type using the same percentage-based logic
+  # Some document types may have no sub-document types
+  DOCUMENT_TYPE_KEYWORDS: '{"PAN_CARD":{"keywords":["permanent account number","pan","income tax","govt of india"],"subtypes":{"FRONT":["permanent account number","pan","income tax"],"BACK":["address","father'\''s name","date of birth"]}},"AADHAR_CARD":{"keywords":["aadhaar","uidai","unique identification authority","12-digit"],"subtypes":{"FRONT":["aadhaar","uidai","unique identification authority"],"BACK":["address","qr code","photo"]}},"DRIVING_LICENSE":{"keywords":["driving licence","driving license","rto","transport"],"subtypes":{"FRONT":["driving licence","driving license","rto"],"BACK":["address","validity","vehicle classes"]}},"PASSPORT":{"keywords":["passport","republic of india","ministry of external affairs"],"subtypes":{"FRONT":["passport","republic of india","ministry of external affairs"],"BACK":["visa","stamps","endorsements"]}}}'
+  
+  # OCR response field mapping (JSON format)
+  OCR_TEXT_FIELDS: '{"text":"text","confidence":"confidence","words":"words","lines":"lines"}'
+  
+  # Supported file formats (JSON format)
+  SUPPORTED_FORMATS: '{"images":[".jpg",".jpeg",".png",".bmp",".tiff",".tif"],"documents":[".pdf",".tiff",".tif"]}'
+  
+  # Entity mapping for document types (JSON format)
+  ENTITY_MAPPING: '{"PAN_CARD":{"name":"person_name","pan_number":"pan_number","father_name":"father_name","date_of_birth":"date_of_birth","address":"address"},"AADHAR_CARD":{"name":"person_name","aadhaar_number":"aadhaar_number","date_of_birth":"date_of_birth","address":"address","gender":"gender"},"DRIVING_LICENSE":{"name":"person_name","license_number":"license_number","date_of_birth":"date_of_birth","address":"address","validity":"validity_date","vehicle_classes":"vehicle_classes"},"PASSPORT":{"name":"person_name","passport_number":"passport_number","date_of_birth":"date_of_birth","nationality":"nationality","issue_date":"issue_date","expiry_date":"expiry_date"}}'
+  
+  # Directory paths
+  LOGS_DIRECTORY: "logs"
+  TEMP_DIRECTORY: "temp"
+  
+  # Database Configuration
+  MSSQL_SERVER: "your-mssql-server"
+  MSSQL_USERNAME: "your-username"
+  MSSQL_PASSWORD: "your-password"
+  MSSQL_DATABASE: "your-database-name"
+  CREATED_BY: "DocumentAI"
+  UPDATED_BY: "DocumentAI" 

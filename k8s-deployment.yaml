@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: document-ai-service
+  namespace: default
+  labels:
+    app: document-ai
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: document-ai
+  template:
+    metadata:
+      labels:
+        app: document-ai
+    spec:
+      containers:
+      - name: document-ai
+        image: gcr.io/your-project-id/document-ai:latest
+        ports:
+        - containerPort: 8000
+        envFrom:
+        - configMapRef:
+            name: document-ai-config
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        volumeMounts:
+        - name: logs-volume
+          mountPath: /app/logs
+        - name: temp-volume
+          mountPath: /app/temp
+      volumes:
+      - name: logs-volume
+        emptyDir: {}
+      - name: temp-volume
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: document-ai-service
+  namespace: default
+  labels:
+    app: document-ai
+spec:
+  type: ClusterIP
+  ports:
+  - port: 80
+    targetPort: 8000
+    protocol: TCP
+  selector:
+    app: document-ai 
